@@ -2,6 +2,7 @@
 import { evaluate, initialState, REFERENCE_BOARD } from '/dist/rules.js';
 import { allowedMovesView, permittedHintReason } from '/dist/presentation.js';
 import { askForHint } from './client.mjs';
+import { isHintResponseCurrent } from './hint-state.mjs';
 
 const board = REFERENCE_BOARD;
 let state = initialState(board);
@@ -37,12 +38,13 @@ function showAdvice(text) {
   $('#advice').textContent = text;
 }
 
-// Only the player's move action invokes the rule evaluator to update state.
+
 function move(direction) {
   const result = evaluate(board, state, { type: 'move', direction });
   if (result.accepted) {
     state = result.state;
     stateVersion += 1;
+    showAdvice('');
   }
   render(result.accepted ? `Moved ${direction}.` : `Rejected (${result.reason}); state unchanged.`);
 }
@@ -68,7 +70,7 @@ async function onHint() {
   showAdvice('Loading advice...');
   try {
     const envelope = await askForHint({ boardId: board.id, state: snapshot, stateVersion: version, control: controls() });
-    if (version !== stateVersion) {
+    if (!isHintResponseCurrent(version, stateVersion)) {
       showAdvice('State changed while waiting; request fresh advice.');
       return;
     }
@@ -84,7 +86,11 @@ async function onHint() {
       }
     }
   } catch {
-    showAdvice('Advice unavailable; keep playing.');
+    if (isHintResponseCurrent(version, stateVersion)) {
+      showAdvice('Advice unavailable; keep playing.');
+    } else {
+      showAdvice('State changed while waiting; request fresh advice.');
+    }
   } finally {
     hintButton.disabled = false; // re-enabled on either path
   }

@@ -4,13 +4,14 @@ This is a local review record, not a hosted pull request or merge approval.
 
 | Field | Record |
 |---|---|
-| Base revision / proposal revision | |
-| Complete changed file list (`git diff --name-only BASE PROPOSAL`) | |
-| Design decision (feature, boundary, fallback choice) | |
-| Authored changes | |
-| Assisted changes (and how each was inspected) | |
-| Checks run (command, location, revision, result) | |
-| Reviewer findings and resolution (location, concern, consequence, verification) | |
-| Reviewer decision (approve / request changes / pending named evidence) | |
-| Remaining limitations | |
-| Remaining step (e.g. hosted PR in an authorised environment) | |
+| Base revision / proposal revision | Base: `4040db0` (initial project commit). **Caveat:** this commit already contains `src/presentation.ts` and the presentation tests, so it is not the supplied starter. The supplied starter is `labs/w3-10/starter` (not in Git). Proposal: `f807bfc` plus the current uncommitted evidence-record updates. |
+| Complete changed file list (`git diff --name-only BASE PROPOSAL`) | Compared against the supplied starter (`diff -rq`): new `src/presentation.ts`, `tests/presentation.test.mjs`, `tests/hint-flow.test.mjs`, `tests/stale-response.test.mjs`, and `browser/hint-state.mjs`; modified `browser/app.mjs` and `browser/index.html`. The records in `evidence/` also changed. Note: `git diff --name-only 4040db0 HEAD` lists only changes made after that commit, because some code was already included in `4040db0`. |
+| Design decision (feature, boundary, fallback choice) | **Feature:** show the allowed moves for the current state and explain why the offered hint is permitted. **Boundary:** `src/presentation.ts` is a pure module with no DOM access or game-state changes. It returns display data only, so advice cannot apply a move. Only the move button handler changes game state. **Fallback:** the games rules are kept (first permitted move in N, E, S, W order, or null when none is permitted). The browser refuses to show advice that the rules do not permit. |
+| Authored changes | `src/presentation.ts`, `tests/presentation.test.mjs`, `tests/hint-flow.test.mjs`, `tests/stale-response.test.mjs`, `browser/hint-state.mjs`, and the wiring in `browser/app.mjs` and `browser/index.html`. Written with AI assistance, as recorded in `assistance-record.md`. |
+| Assisted changes (and how each was inspected) | The changes listed above were developed with AI assistance. Inspection included reading the changed code and tests, running the automated checks, checking suggestions against the allowed list for representative states, and manually checking the browser behaviour.  |
+| Checks run (command, location, revision, result) | In `labs/w3-10/project/game`: `npm test` previously reported 29 of 29 supplied checks passing. `node --test tests/*.test.mjs` was later reported as 48 passed, 0 failed (supplied and added tests). Manual browser checks were completed at `http://127.0.0.1:4310` using Google Chrome on Linux. Loading, unavailable server, stale state after a move, stale state after reset, advice not changing game state, and the visible allowed-moves/reason information were checked. See `evidence/browser-checks.md`. |
+| Reviewer findings and resolution (location, concern, consequence, verification) | No independent partner review has been completed, so no partner findings are recorded. During self-review, the issue where advice could remain visible after a successful move was addressed by clearing the advice when the move is accepted. Stale responses are checked using the state version; automated tests cover the stale-response helper, and manual browser checks cover stale responses after a move and reset. The reason line and unchanged-state behaviour were also manually verified in the browser. |
+| Reviewer decision (approve / request changes / pending named evidence) | **Pending.** No reviewer has been named and no partner approval has been recorded. |
+| Remaining limitations | Advice uses a local deterministic stub, so no claim is made about real model quality. The DOM rendering itself does not have a separate unit test; the presentation logic is tested independently and the browser behaviour was checked manually. No Grafana view was created; events were inspected through the available terminal output. |
+| Remaining step (e.g. hosted PR in an authorised environment) | Complete a partner review and record the reviewer's name and decision. Complete the individual demonstration. No hosted PR was opened, and nothing was published remotely. |
+

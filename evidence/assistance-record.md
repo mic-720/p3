@@ -4,9 +4,10 @@ No specific AI tool is required; manual completion is equally valid.
 
 | Field | Record |
 |---|---|
-| Tool category (chat assistant / agent / none) | |
-| Prompt or request summary (no personal data, no credentials) | |
-| Context supplied and context excluded | |
-| Files the assistance changed (from the diff) | |
-| What I inspected and the independent checks I ran myself | |
-| What I rejected or corrected, and why | |
+| Tool category (chat assistant / agent / none) | Chat assistant: ChatGPT. Agent: Claude Code, an AI coding assistant working in the local workspace. |
+| Prompt or request summary (no personal data, no credentials) | Requests for help understanding the W3.10 P3 brief; setting up and working on `project/game`; implementing and explaining the allowed-moves display and hint explanation; adding and checking tests; handling stale hint responses; connecting the feature to the browser; and preparing the evidence and review records. |
+| Context supplied and context excluded | **Supplied:** the P3 brief (`projects/p3/README.md`), W3.10 starter source and tests, project source files, browser files, terminal commands and outputs, screenshots, and evidence-record templates. **Excluded:** credentials, passwords, and personal details. The local browser testing used `127.0.0.1`; no live AI model was called by the game's local stub.  |
+| Files the assistance helped develop or update (from the project comparison and records) | Compared with the supplied starter: `src/presentation.ts`, `tests/presentation.test.mjs`, `tests/hint-flow.test.mjs`, `tests/stale-response.test.mjs`, and `browser/hint-state.mjs` were added; `browser/app.mjs` and `browser/index.html` were modified. Evidence and review records were also prepared or updated with assistance. **Git history caveat:** `src/presentation.ts` and the original presentation tests were already present in commit `4040db0`, even though they were absent from the supplied starter. |
+| What I inspected and the independent checks I ran myself | Read the relevant source files and tests and inspected the project changes against the supplied starter. Ran `npm test` (29 of 29 supplied checks passed in an earlier run) and later ran `node --test tests/*.test.mjs` (48 passed, 0 failed, as reported). Checked the local stub suggestions against the permitted moves for the tested game states. Manually checked the browser at `http://127.0.0.1:4310` using Google Chrome on Linux: loading, unavailable server, stale response after a move, stale response after reset, advice not changing the game state, and the visible allowed-moves and reason information. The results are recorded in `browser-checks.md`. |
+| What I rejected or corrected, and why | Corrected the evidence so it does not claim that browser-only behaviour is covered by automated tests. Corrected the description of the presentation module to distinguish the supplied starter from the initial Git commit. Removed request IDs copied from an earlier run when they had not been observed in the current run. Added stale-response tests and manually checked stale responses after a move and reset. Updated the browser-check record after manually verifying that Hint does not change the game state and that the reason line is displayed.|
+
